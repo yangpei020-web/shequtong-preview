@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>社趣通</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #16211e;
+      --muted: #66746f;
+      --line: rgba(22, 52, 47, 0.1);
+      --paper: #ffffff;
+      --bg: #f5f7f3;
+      --green: #0a7c66;
+      --deep: #16342f;
+      --gold: #efb94c;
+      --rose: #d85f73;
+      --blue: #245f8f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      position: relative;
+      width: min(100vw, 460px);
+      min-height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% -8%, rgba(240, 185, 76, 0.2), transparent 28%),
+        linear-gradient(180deg, #f9fbf6 0%, var(--bg) 44%);
+      box-shadow: 0 0 0 1px rgba(22, 52, 47, 0.06);
+    }
+
+    .page {
+      display: none;
+      padding: 18px 16px 96px;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .hero {
+      padding: 20px;
+      border-radius: 24px;
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(22, 52, 47, 0.96), rgba(10, 124, 102, 0.92)),
+        url("assets/photo-tech.jpg") center / cover;
+      box-shadow: 0 18px 38px rgba(22, 52, 47, 0.22);
+    }
+
+    .hero-top,
+    .section-head,
+    .row-between,
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hello {
+      font-size: 13px;
+      opacity: 0.82;
+    }
+
+    .hero-title {
+      margin-top: 8px;
+      max-width: 280px;
+      font-size: 25px;
+      line-height: 1.18;
+      font-weight: 850;
+      letter-spacing: 0;
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      flex: 0 0 auto;
+      border-radius: 18px;
+      color: var(--deep);
+      background: rgba(255, 255, 255, 0.9);
+      font-weight: 850;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .stat {
+      padding: 13px 10px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .stat b {
+      display: block;
+      font-size: 21px;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 48px;
+      margin-top: 18px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(19, 48, 43, 0.06);
+    }
+
+    .search-mark {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--deep);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .search input {
+      min-width: 0;
+      flex: 1;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .section {
+      margin-top: 24px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 850;
+    }
+
+    .section-subtitle {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .link {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+      background: transparent;
+    }
+
+    .tags,
+    .h-row,
+    .status-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 3px 1px 6px;
+      scrollbar-width: none;
+    }
+
+    .tags::-webkit-scrollbar,
+    .h-row::-webkit-scrollbar,
+    .status-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill,
+    .status-tab,
+    .chip {
+      white-space: nowrap;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .pill,
+    .status-tab {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      color: #53615d;
+      background: #fff;
+    }
+
+    .pill.active,
+    .status-tab.active {
+      color: #fff;
+      border-color: transparent;
+      background: var(--deep);
+      box-shadow: 0 10px 22px rgba(22, 52, 47, 0.16);
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: 0 16px 34px rgba(19, 48, 43, 0.08);
+    }
+
+    .activity-card {
+      margin-top: 14px;
+    }
+
+    .cover {
+      position: relative;
+      min-height: 148px;
+      overflow: hidden;
+      color: #fff;
+      background: #16342f;
+    }
+
+    .cover img,
+    .club-cover img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cover::after,
+    .club-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(12, 18, 24, 0.08), rgba(12, 18, 24, 0.72)),
+        linear-gradient(90deg, rgba(12, 18, 24, 0.58), rgba(12, 18, 24, 0.08));
+    }
+
+    .match,
+    .cover-title,
+    .cover-sub,
+    .club-logo {
+      position: absolute;
+      z-index: 2;
+    }
+
+    .match {
+      top: 14px;
+      right: 14px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .cover-title {
+      left: 16px;
+      right: 16px;
+      bottom: 34px;
+      font-size: 22px;
+      font-weight: 850;
+    }
+
+    .cover-sub {
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      font-size: 12px;
+      opacity: 0.86;
+    }
+
+    .card-body {
+      padding: 14px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 6px 9px;
+      color: #5d6965;
+      background: rgba(22, 52, 47, 0.06);
+    }
+
+    .chip.good {
+      color: var(--green);
+      background: #e5f4ef;
+    }
+
+    .chip.warn {
+      color: #9a5d08;
+      background: #fff1d6;
+    }
+
+    .reason {
+      margin-top: 12px;
+      color: #52605c;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .progress-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .progress {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(22, 52, 47, 0.08);
+    }
+
+    .bar {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green), var(--gold));
+    }
+
+    .club-card {
+      width: 164px;
+      flex: 0 0 auto;
+    }
+
+    .club-cover {
+      position: relative;
+      height: 94px;
+      overflow: hidden;
+      background: #245f8f;
+    }
+
+    .club-logo {
+      left: 12px;
+      bottom: 12px;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      color: #fff;
+      background: rgba(10, 124, 102, 0.92);
+      font-weight: 850;
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.18);
+    }
+
+    .club-info {
+      padding: 12px;
+    }
+
+    .club-name,
+    .list-title {
+      font-size: 15px;
+      font-weight: 850;
+      line-height: 1.25;
+    }
+
+    .club-intro,
+    .list-desc {
+      display: -webkit-box;
+      min-height: 36px;
+      margin-top: 7px;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .club-bottom,
+    .list-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 11px;
+      color: #53615d;
+      font-size: 11px;
+      font-weight: 760;
+    }
+
+    .manage-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 20px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--deep), #27574d);
+      box-shadow: 0 16px 34px rgba(22, 52, 47, 0.18);
+    }
+
+    .manage-entry b {
+      display: block;
+      font-size: 18px;
+    }
+
+    .manage-entry span {
+      display: block;
+      margin-top: 6px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .manage-action {
+      flex: 0 0 auto;
+      padding: 10px 13px;
+      border-radius: 999px;
+      color: var(--deep);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .page-title {
+      margin: 2px 0 6px;
+      font-size: 25px;
+      font-weight: 900;
+    }
+
+    .page-copy {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      overflow: hidden;
+      margin-top: 16px;
+      border-radius: 18px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+
+    .summary div {
+      padding: 14px 8px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .summary b {
+      display: block;
+      color: var(--green);
+      font-size: 21px;
+    }
+
+    .summary span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .list-card {
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      gap: 0;
+      margin-top: 13px;
+      min-height: 132px;
+    }
+
+    .list-cover {
+      min-height: 132px;
+      border-radius: 0;
+    }
+
+    .list-cover .match {
+      top: 10px;
+      right: 10px;
+      padding: 6px 8px;
+    }
+
+    .list-body {
+      min-width: 0;
+      padding: 13px;
+    }
+
+    .panel {
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+
+    .metric {
+      padding: 14px;
+      border-radius: 16px;
+      background: #f8faf7;
+      border: 1px solid var(--line);
+    }
+
+    .metric b {
+      display: block;
+      color: var(--green);
+      font-size: 22px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .todo {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .todo-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #f8faf7;
+      border: 1px solid var(--line);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .todo-title {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .todo-sub {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 22px;
+      color: #fff;
+      background: linear-gradient(135deg, #245f8f, #0a7c66);
+      box-shadow: 0 16px 34px rgba(19, 48, 43, 0.14);
+    }
+
+    .profile-avatar {
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      border-radius: 20px;
+      color: var(--deep);
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .profile-meta {
+      margin-top: 4px;
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 12px;
+    }
+
+    .nav {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 20;
+      width: min(100vw, 460px);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      border-top: 1px solid rgba(22, 52, 47, 0.08);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 -12px 28px rgba(19, 48, 43, 0.08);
+    }
+
+    .nav button {
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      width: 20%;
+      min-width: 0;
+      padding: 7px 3px;
+      color: #7c8582;
+      border-radius: 14px;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .nav button::before {
+      content: attr(data-icon);
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      color: currentColor;
+      background: rgba(22, 52, 47, 0.06);
+      font-size: 12px;
+    }
+
+    .nav button.active {
+      color: var(--green);
+      background: #e5f4ef;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      z-index: 30;
+      max-width: min(84vw, 360px);
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: #fff;
+      background: rgba(22, 52, 47, 0.94);
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      font-size: 13px;
+      transition: 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (min-width: 461px) {
+      .app {
+        margin: 18px 0;
+        min-height: calc(100vh - 36px);
+        border-radius: 30px;
+      }
+
+      .nav {
+        bottom: 18px;
+        border-radius: 0 0 30px 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="page active" id="home">
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="hello">晚上好，林小青</div>
+            <div class="hero-title">今天推荐更适合你的社团活动</div>
+          </div>
+          <div class="avatar">林</div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><b>3</b><span>待办</span></div>
+          <div class="stat"><b>444</b><span>参与人次</span></div>
+          <div class="stat"><b>15%</b><span>签到率</span></div>
+        </div>
+      </div>
+
+      <label class="search">
+        <span class="search-mark">搜</span>
+        <input id="homeSearch" placeholder="搜索活动、社团、地点" />
+      </label>
+
+      <div class="section tags" id="homeTags"></div>
+
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <div class="section-title">智能活动推荐</div>
+            <div class="section-subtitle">基于兴趣标签、参与记录和活动热度排序</div>
+          </div>
+          <button class="link" data-goto="activities">全部</button>
+        </div>
+        <div id="homeActivities"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <div class="section-title">兴趣匹配社团</div>
+            <div class="section-subtitle">从学生画像里挑出最可能喜欢的社团</div>
+          </div>
+          <button class="link" data-goto="clubs">全部</button>
+        </div>
+        <div class="h-row" id="homeClubs"></div>
+      </div>
+
+      <div class="section">
+        <div class="manage-entry" data-goto="manage">
+          <div>
+            <b>管理工作台</b>
+            <span>发布活动、审核入社、签到核销、查看数据看板</span>
+          </div>
+          <div class="manage-action">进入</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="activities">
+      <h1 class="page-title">活动中心</h1>
+      <p class="page-copy">浏览、筛选、报名、签到和评价校园社团活动。</p>
+      <label class="search">
+        <span class="search-mark">搜</span>
+        <input id="activitySearch" placeholder="搜索活动名称、社团、地点" />
+      </label>
+      <div class="status-row" id="statusTabs"></div>
+      <div class="tags" id="activityTags"></div>
+      <div class="summary">
+        <div><b id="activityCount">0</b><span>个活动</span></div>
+        <div><b id="topScore">0%</b><span>最高匹配</span></div>
+        <div><b id="signedCount">0</b><span>已报名</span></div>
+      </div>
+      <div id="activityList"></div>
+    </section>
+
+    <section class="page" id="clubs">
+      <h1 class="page-title">社团广场</h1>
+      <p class="page-copy">发现适合自己的组织，了解活动、成员和口碑。</p>
+      <label class="search">
+        <span class="search-mark">搜</span>
+        <input id="clubSearch" placeholder="搜索社团、类型、简介" />
+      </label>
+      <div class="tags" id="clubTags"></div>
+      <div id="clubList"></div>
+    </section>
+
+    <section class="page" id="manage">
+      <h1 class="page-title">管理工作台</h1>
+      <p class="page-copy">面向社团负责人和校方管理员的运营视图。</p>
+      <div class="panel card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">数据概览</div>
+            <div class="section-subtitle">活动、社团、报名和待办事项</div>
+          </div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><b>4</b><span>已通过社团</span></div>
+          <div class="metric"><b>5</b><span>活动总数</span></div>
+          <div class="metric"><b>444</b><span>报名人次</span></div>
+          <div class="metric"><b>3</b><span>待处理事项</span></div>
+        </div>
+      </div>
+      <div class="panel card">
+        <div class="section-title">待办队列</div>
+        <div class="todo">
+          <div class="todo-item">
+            <span class="dot"></span>
+            <div><div class="todo-title">入社申请待审核</div><div class="todo-sub">星河音乐社，林小青提交</div></div>
+            <span class="chip warn">待审</span>
+          </div>
+          <div class="todo-item">
+            <span class="dot"></span>
+            <div><div class="todo-title">活动发布待审核</div><div class="todo-sub">校园影像采风，需补充安全说明</div></div>
+            <span class="chip warn">待审</span>
+          </div>
+          <div class="todo-item">
+            <span class="dot"></span>
+            <div><div class="todo-title">社团资料待完善</div><div class="todo-sub">流光舞社指导老师信息缺失</div></div>
+            <span class="chip warn">待审</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="profile">
+      <div class="profile-head">
+        <div class="profile-avatar">林</div>
+        <div>
+          <div class="profile-name">林小青</div>
+          <div class="profile-meta">信息工程学院 · 计科 2401 · 学生</div>
+        </div>
+      </div>
+      <div class="panel card">
+        <div class="section-title">我的兴趣标签</div>
+        <div class="tags" style="margin-top:12px">
+          <span class="pill active">科创</span>
+          <span class="pill active">志愿</span>
+          <span class="pill active">音乐</span>
+        </div>
+      </div>
+      <div class="panel card">
+        <div class="section-title">我的报名</div>
+        <div class="todo">
+          <div class="todo-item">
+            <span class="dot"></span>
+            <div><div class="todo-title">旧物循环公益集市</div><div class="todo-sub">07-10 周五 16:30 · 北区广场</div></div>
+            <span class="chip good">已报名</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav">
+      <button class="active" data-page="home" data-icon="首">首页</button>
+      <button data-page="activities" data-icon="活">活动</button>
+      <button data-page="clubs" data-icon="社">社团</button>
+      <button data-page="manage" data-icon="管">管理</button>
+      <button data-page="profile" data-icon="我">我的</button>
+    </nav>
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <script>
+    const tags = [
+      { id: "all", name: "全部" },
+      { id: "sports", name: "体育" },
+      { id: "dance", name: "舞蹈" },
+      { id: "art", name: "文艺" },
+      { id: "tech", name: "科创" },
+      { id: "music", name: "音乐" },
+      { id: "volunteer", name: "志愿" }
+    ];
+
+    const activities = [
+      {
+        id: "act-ai",
+        title: "AI 校园应用工作坊",
+        club: "三创实验室",
+        date: "07-08",
+        time: "周三 19:00",
+        place: "创新楼 B306",
+        status: "未开始",
+        tags: ["tech"],
+        capacity: 80,
+        signed: 51,
+        match: 98,
+        image: "assets/photo-tech.jpg",
+        intro: "从需求拆解、原型设计到接口联调，完成一个校园 AI 工具 Demo。",
+        reason: "命中你的科创兴趣，适合想做产品和 AI 应用的同学。"
+      },
+      {
+        id: "act-service",
+        title: "旧物循环公益集市",
+        club: "青穗志愿队",
+        date: "07-10",
+        time: "周五 16:30",
+        place: "北区广场",
+        status: "未开始",
+        tags: ["volunteer", "art"],
+        capacity: 120,
+        signed: 94,
+        match: 96,
+        image: "assets/photo-volunteer.jpg",
+        intro: "回收闲置书籍、文具和生活用品，收益用于乡村学校图书角建设。",
+        reason: "志愿标签高度匹配，公益时长和项目实践都能沉淀。"
+      },
+      {
+        id: "act-live",
+        title: "夏夜草坪音乐会",
+        club: "星河音乐社",
+        date: "07-12",
+        time: "周日 20:00",
+        place: "东操场草坪",
+        status: "未开始",
+        tags: ["music", "art"],
+        capacity: 260,
+        signed: 211,
+        match: 95,
+        image: "assets/photo-music.jpg",
+        intro: "原创乐队、民谣弹唱和开放麦，适合想放松也想上台的同学。",
+        reason: "音乐兴趣匹配，近期热度高，报名人数增长快。"
+      },
+      {
+        id: "act-basketball",
+        title: "新生三人篮球挑战",
+        club: "跃动篮球社",
+        date: "07-06",
+        time: "周一 18:30",
+        place: "西区篮球场",
+        status: "进行中",
+        tags: ["sports"],
+        capacity: 96,
+        signed: 88,
+        match: 56,
+        image: "assets/photo-sports.jpg",
+        intro: "三人组队、循环赛制，新手可现场匹配队友。",
+        reason: "体育方向近期热度较高，适合想快速认识新同学。"
+      }
+    ];
+
+    const clubs = [
+      {
+        name: "三创实验室",
+        type: "科创",
+        logo: "创",
+        members: 128,
+        match: 98,
+        image: "assets/photo-tech.jpg",
+        intro: "面向校园产品、AI 应用和创新创业比赛的实践型社团。",
+        tags: ["tech"]
+      },
+      {
+        name: "青穗志愿队",
+        type: "志愿",
+        logo: "青",
+        members: 236,
+        match: 96,
+        image: "assets/photo-volunteer.jpg",
+        intro: "组织支教、环保、校园服务和大型赛事志愿活动。",
+        tags: ["volunteer", "art"]
+      },
+      {
+        name: "星河音乐社",
+        type: "音乐",
+        logo: "乐",
+        members: 84,
+        match: 94,
+        image: "assets/photo-music.jpg",
+        intro: "乐队排练、校园歌会、原创音乐制作和舞台协作。",
+        tags: ["music", "art"]
+      },
+      {
+        name: "跃动篮球社",
+        type: "体育",
+        logo: "跃",
+        members: 172,
+        match: 58,
+        image: "assets/photo-running.jpg",
+        intro: "日常训练、院系联赛、体能提升和新手友好篮球活动。",
+        tags: ["sports"]
+      },
+      {
+        name: "流光舞社",
+        type: "舞蹈",
+        logo: "舞",
+        members: 103,
+        match: 55,
+        image: "assets/photo-dance.jpg",
+        intro: "街舞、爵士、国风舞台和校庆节目编排。",
+        tags: ["dance", "art"]
+      }
+    ];
+
+    let activeHomeTag = "all";
+    let activeActivityTag = "all";
+    let activeClubTag = "all";
+    let activeStatus = "全部";
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    function includesKeyword(item, keyword) {
+      const key = keyword.trim().toLowerCase();
+      if (!key) return true;
+      return [item.title, item.name, item.club, item.type, item.intro, item.place]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(key);
+    }
+
+    function tagName(id) {
+      const tag = tags.find((item) => item.id === id);
+      return tag ? tag.name : id;
+    }
+
+    function renderTags(target, activeId, onSelect, allText = "全部") {
+      target.innerHTML = tags.map((tag, index) => {
+        const label = index === 0 ? allText : tag.name;
+        return `<button class="pill ${activeId === tag.id ? "active" : ""}" data-tag="${tag.id}">${label}</button>`;
+      }).join("");
+      target.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => onSelect(button.dataset.tag));
+      });
+    }
+
+    function activityCard(item, compact = false) {
+      const percent = Math.round((item.signed / item.capacity) * 100);
+      if (compact) {
+        return `
+          <article class="list-card card" data-toast="${item.title}">
+            <div class="cover list-cover">
+              <img src="${item.image}" alt="${item.title}">
+              <span class="match">${item.match}%</span>
+            </div>
+            <div class="list-body">
+              <div class="list-title">${item.title}</div>
+              <div class="list-desc">${item.intro}</div>
+              <div class="meta" style="margin-top:9px">
+                <span class="chip ${item.status === "进行中" ? "warn" : "good"}">${item.status}</span>
+                <span class="chip">${item.date} ${item.time}</span>
+                <span class="chip">${item.place}</span>
+              </div>
+              <div class="list-footer"><span>${item.club}</span><span>余 ${item.capacity - item.signed} 名</span></div>
+            </div>
+          </article>`;
+      }
+
+      return `
+        <article class="activity-card card" data-toast="${item.title}">
+          <div class="cover">
+            <img src="${item.image}" alt="${item.title}">
+            <span class="match">${item.match}% 匹配</span>
+            <div class="cover-title">${item.title}</div>
+            <div class="cover-sub">${item.club} · ${item.place}</div>
+          </div>
+          <div class="card-body">
+            <div class="meta">
+              <span class="chip ${item.status === "进行中" ? "warn" : "good"}">${item.status}</span>
+              <span class="chip">${item.date} ${item.time}</span>
+              <span class="chip">${item.tags.map(tagName).join(" / ")}</span>
+            </div>
+            <div class="reason">${item.reason}</div>
+            <div class="progress-row">
+              <div class="progress"><div class="bar" style="width:${percent}%"></div></div>
+              <span>${item.signed}/${item.capacity}</span>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function clubCard(item, wide = false) {
+      return `
+        <article class="${wide ? "activity-card" : "club-card"} card" data-toast="${item.name}">
+          <div class="club-cover">
+            <img src="${item.image}" alt="${item.name}">
+            <div class="club-logo">${item.logo}</div>
+          </div>
+          <div class="club-info">
+            <div class="club-name">${item.name}</div>
+            <div class="club-intro">${item.intro}</div>
+            <div class="club-bottom">
+              <span>${item.members} 人</span>
+              <span>${item.match}% 匹配</span>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function filterActivities(tag, keyword, status) {
+      return activities
+        .filter((item) => tag === "all" || item.tags.includes(tag))
+        .filter((item) => status === "全部" || item.status === status || status === "我的报名" && item.id === "act-service")
+        .filter((item) => includesKeyword(item, keyword))
+        .sort((a, b) => b.match - a.match);
+    }
+
+    function filterClubs(tag, keyword) {
+      return clubs
+        .filter((item) => tag === "all" || item.tags.includes(tag))
+        .filter((item) => includesKeyword(item, keyword))
+        .sort((a, b) => b.match - a.match);
+    }
+
+    function renderHome() {
+      const keyword = $("#homeSearch").value || "";
+      const recActivities = filterActivities(activeHomeTag, keyword, "全部").slice(0, 3);
+      const recClubs = filterClubs(activeHomeTag, keyword).slice(0, 4);
+      $("#homeActivities").innerHTML = recActivities.map((item) => activityCard(item)).join("");
+      $("#homeClubs").innerHTML = recClubs.map((item) => clubCard(item)).join("");
+      bindToasts();
+    }
+
+    function renderActivities() {
+      const keyword = $("#activitySearch").value || "";
+      const list = filterActivities(activeActivityTag, keyword, activeStatus);
+      $("#activityCount").textContent = list.length;
+      $("#topScore").textContent = `${list.length ? list[0].match : 0}%`;
+      $("#signedCount").textContent = list.filter((item) => item.id === "act-service").length;
+      $("#activityList").innerHTML = list.length
+        ? list.map((item) => activityCard(item, true)).join("")
+        : `<div class="panel card" style="text-align:center;color:var(--muted)">暂无活动，换个标签试试</div>`;
+      bindToasts();
+    }
+
+    function renderClubs() {
+      const keyword = $("#clubSearch").value || "";
+      const list = filterClubs(activeClubTag, keyword);
+      $("#clubList").innerHTML = list.length
+        ? list.map((item) => clubCard(item, true)).join("")
+        : `<div class="panel card" style="text-align:center;color:var(--muted)">暂无社团，换个关键词试试</div>`;
+      bindToasts();
+    }
+
+    function showPage(pageId) {
+      $$(".page").forEach((page) => page.classList.toggle("active", page.id === pageId));
+      $$(".nav button").forEach((button) => button.classList.toggle("active", button.dataset.page === pageId));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toast(message) {
+      const el = $("#toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function bindToasts() {
+      $$("[data-toast]").forEach((node) => {
+        node.onclick = () => toast(`${node.dataset.toast}：这是手机浏览器预览，正式交互请在微信开发者工具中运行`);
+      });
+    }
+
+    function selectHomeTag(id) {
+        activeHomeTag = id;
+        renderTags($("#homeTags"), activeHomeTag, selectHomeTag);
+        renderHome();
+    }
+
+    function selectActivityTag(id) {
+        activeActivityTag = id;
+        renderTags($("#activityTags"), activeActivityTag, selectActivityTag, "全部标签");
+        renderActivities();
+    }
+
+    function selectClubTag(id) {
+        activeClubTag = id;
+        renderTags($("#clubTags"), activeClubTag, selectClubTag, "全部标签");
+        renderClubs();
+    }
+
+    function init() {
+      renderTags($("#homeTags"), activeHomeTag, selectHomeTag);
+      renderTags($("#activityTags"), activeActivityTag, selectActivityTag, "全部标签");
+      renderTags($("#clubTags"), activeClubTag, selectClubTag, "全部标签");
+
+      const statuses = ["全部", "未开始", "进行中", "我的报名"];
+      $("#statusTabs").innerHTML = statuses.map((status) => `<button class="status-tab ${status === activeStatus ? "active" : ""}" data-status="${status}">${status}</button>`).join("");
+      $("#statusTabs").querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeStatus = button.dataset.status;
+          $("#statusTabs").querySelectorAll("button").forEach((node) => node.classList.toggle("active", node === button));
+          renderActivities();
+        });
+      });
+
+      $("#homeSearch").addEventListener("input", renderHome);
+      $("#activitySearch").addEventListener("input", renderActivities);
+      $("#clubSearch").addEventListener("input", renderClubs);
+
+      $$(".nav button").forEach((button) => button.addEventListener("click", () => showPage(button.dataset.page)));
+      $$("[data-goto]").forEach((node) => node.addEventListener("click", () => showPage(node.dataset.goto)));
+
+      renderHome();
+      renderActivities();
+      renderClubs();
+    }
+
+    init();
+  </script>
+</body>
+</html>
